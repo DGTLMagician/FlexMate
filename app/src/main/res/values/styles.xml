@@ -1,0 +1,6 @@
+<resources>
+    <!-- Dark is the app's face; the light window colour is used once the rider chooses the light theme. -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/window</item></style>
+    <color name="window">#F3F6F7</color>
+    <color name="icon_background">#0A0F11</color>
+</resources>

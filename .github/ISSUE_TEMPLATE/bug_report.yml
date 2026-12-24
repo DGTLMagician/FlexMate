@@ -1,0 +1,33 @@
+name: Something doesn't work
+description: Report a problem with FlexMate
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out your serial number, PIN code and location. Issues are public.
+  - type: input
+    id: scooter
+    attributes:
+      label: Scooter model and firmware
+      description: You find the firmware in the app under Scooter.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FlexMate version
+      description: You find it under More, About FlexMate.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
