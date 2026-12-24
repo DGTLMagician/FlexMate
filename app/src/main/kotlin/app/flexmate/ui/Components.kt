@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.*
 import app.flexmate.R.string as S
 import app.flexmate.t
@@ -93,7 +94,7 @@ fun Press(
 @Composable private fun selectedFill() = c.tealTint.compositeOver(c.surface)
 
 @Composable
-fun Card(modifier: Modifier = Modifier, elevated: Boolean = false, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) = Column(
+fun Card(modifier: Modifier = Modifier, elevated: Boolean = false, padding: Dp = Space.m, content: @Composable ColumnScope.() -> Unit) = Column(
     modifier.fillMaxWidth().then(if (elevated) Modifier.elevation2(Radius.md) else Modifier).clip(RoundedCornerShape(Radius.md))
         .background(if (elevated) c.elevated else c.surface).border(1.dp, c.border, RoundedCornerShape(Radius.md)).padding(padding), content = content)
 
@@ -113,7 +114,7 @@ fun Button(label: String, modifier: Modifier = Modifier, rank: Rank = Rank.PRIMA
     val ink = when { !enabled -> p.textDisabled; rank == Rank.PRIMARY -> p.onTeal; rank == Rank.SECONDARY -> p.teal; else -> p.textHigh }
     Press(onClick, modifier.heightIn(min = if (large) 56.dp else 48.dp), if (large) Radius.md else Radius.sm, fill, pressed, edge, 1.5.dp,
         if (enabled && rank == Rank.PRIMARY) p.glowSoft to (if (p.light) 16.dp else 20.dp) else null, enabled) {
-        Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = Space.l, vertical = Space.xs), Arrangement.spacedBy(Space.xs), Alignment.CenterVertically) {
             icon?.let { Icon(it, 20.dp, ink) }
             Text(label, color = ink, style = if (large) Type.label.copy(fontSize = 18.sp) else Type.label, textAlign = TextAlign.Center)
         }
@@ -151,12 +152,12 @@ fun Switch(on: Boolean, label: String, enabled: Boolean = true, set: (Boolean) -
 
 @Composable
 fun <T> Segmented(options: List<Pair<T, String>>, chosen: T, label: String, choose: (T) -> Unit) = Row(
-    Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(Radius.sm)).background(c.surface).border(1.dp, c.borderStrong, RoundedCornerShape(Radius.sm)).padding(4.dp)
-        .selectableGroup().semantics { contentDescription = label }, Arrangement.spacedBy(4.dp)) {
+    Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(Radius.sm)).background(c.surface).border(1.dp, c.borderStrong, RoundedCornerShape(Radius.sm)).padding(Space.xxs)
+        .selectableGroup().semantics { contentDescription = label }, Arrangement.spacedBy(Space.xxs)) {
     options.forEach { (value, text) ->
         val on = value == chosen
         Press({ choose(value) }, Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp), Radius.xs, if (on) c.teal else Color.Transparent, if (on) c.tealPressed else c.elevated, role = Role.RadioButton, selected = on, insideRing = true) {
-            Text(text, Modifier.padding(horizontal = 4.dp), if (on) c.onTeal else c.textMedium, style = Type.badge.copy(fontWeight = Type.label.fontWeight), textAlign = TextAlign.Center)
+            Text(text, Modifier.padding(horizontal = Space.xxs), if (on) c.onTeal else c.textMedium, style = Type.badge.copy(fontWeight = Type.label.fontWeight), textAlign = TextAlign.Center)
         }
     }
 }
@@ -170,8 +171,8 @@ enum class Tone { NEUTRAL, TEAL, GREEN, ORANGE }
 fun Badge(text: String, tone: Tone = Tone.NEUTRAL, icon: Glyph? = null, modifier: Modifier = Modifier) {
     val edge = when (tone) { Tone.NEUTRAL -> c.borderStrong; Tone.TEAL -> c.tealDark; else -> tone.ink() }
     val shape = RoundedCornerShape(Radius.xs)
-    Row(modifier.heightIn(min = 32.dp).clip(shape).background(if (tone == Tone.NEUTRAL) c.surface else tone.tint().compositeOver(c.surface)).border(1.dp, edge, shape).padding(horizontal = 12.dp, vertical = 4.dp),
-        Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+    Row(modifier.heightIn(min = 32.dp).clip(shape).background(if (tone == Tone.NEUTRAL) c.surface else tone.tint().compositeOver(c.surface)).border(1.dp, edge, shape).padding(horizontal = Space.s, vertical = Space.xxs),
+        Arrangement.spacedBy(Space.xs), Alignment.CenterVertically) {
         if (icon != null) Icon(icon, 16.dp, tone.ink()) else Box(Modifier.size(10.dp).clip(CircleShape).background(tone.ink()))
         Text(text, color = if (tone == Tone.ORANGE) c.orange else c.textHigh, style = Type.badge)
     }
@@ -191,11 +192,17 @@ fun ProgressBar(part: Float, label: String, tone: Tone = Tone.TEAL, modifier: Mo
 private const val FROM = 135f
 private const val SWEEP = 270f
 
+/** These arcs are open at the bottom: they take the room of what is drawn, not of the full circle. [above] is the empty part at the top. */
+private fun Modifier.openRing(size: Dp, above: Float, height: Dp) = layout { m, _ ->
+    val full = size.roundToPx(); val p = m.measure(Constraints.fixed(full, full))
+    layout(full, height.roundToPx()) { p.place(0, -(full * above).toInt()) }
+}
+
 @Composable
 fun ProgressRing(percent: Int, label: String, tone: Tone = Tone.TEAL, size: Dp = 112.dp) {
     val ink = tone.ink(); val track = c.border
-    Box(Modifier.size(size).clearAndSetSemantics { contentDescription = "$label: $percent%" }, Alignment.Center) {
-        Canvas(Modifier.fillMaxSize().padding(4.dp)) {
+    Box(Modifier.openRing(size, 0f, size * 0.865f).clearAndSetSemantics { contentDescription = "$label: $percent%" }, Alignment.Center) {
+        Canvas(Modifier.fillMaxSize().padding(Space.xxs)) {
             val s = Stroke(8.dp.toPx(), cap = StrokeCap.Round)
             drawArc(track, FROM, SWEEP, false, style = s)
             if (percent > 0) drawArc(ink, FROM, SWEEP * percent.coerceAtMost(100) / 100f, false, style = s)
@@ -206,6 +213,8 @@ fun ProgressRing(percent: Int, label: String, tone: Tone = Tone.TEAL, size: Dp =
     }
 }
 
+fun dialHeight(size: Dp) = size * (174f / 216f)
+
 /** The dial: fills with the speed, reads 0 with an empty arc at rest. Its text is part of the drawing, so it scales with the dial. */
 @Composable
 fun Speedometer(speed: Int, max: Int, unit: String, label: String, size: Dp) {
@@ -215,7 +224,7 @@ fun Speedometer(speed: Int, max: Int, unit: String, label: String, size: Dp) {
     val d = LocalDensity.current
     fun TextStyle.fit(px: Float) = with(d) { copy(fontSize = (px * k).dp.toSp(), lineHeight = (px * k * 1.2f).dp.toSp()) }
     val halo = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeCap = android.graphics.Paint.Cap.ROUND } }
-    Box(Modifier.size(size).clearAndSetSemantics { contentDescription = "$label: $speed $unit" }, Alignment.Center) {
+    Box(Modifier.openRing(size, 7f / 216, dialHeight(size)).clearAndSetSemantics { contentDescription = "$label: $speed $unit" }, Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val u = this.size.minDimension / 216f
             fun arc(r: Float) = Rect(center, r * u)
@@ -229,7 +238,7 @@ fun Speedometer(speed: Int, max: Int, unit: String, label: String, size: Dp) {
                 drawContext.canvas.nativeCanvas.drawArc(a.left, a.top, a.right, a.bottom, FROM, SWEEP * shown, false, halo)
             }
         }
-        Column(Modifier.padding(top = 8.dp * k), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(top = Space.xs * k), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, color = p.textMedium, style = Type.bodyS.fit(14f), maxLines = 1)
             Text("$speed", style = Type.speed.fit(72f).let { it.copy(lineHeight = it.fontSize) }, maxLines = 1)
             Text(unit, style = Type.badge.fit(20f), maxLines = 1)
@@ -237,12 +246,18 @@ fun Speedometer(speed: Int, max: Int, unit: String, label: String, size: Dp) {
     }
 }
 
+/** Takes the room of what is visible, while the part that can be touched stays 48 dp. */
+private fun Modifier.countsAs(visible: Dp) = layout { m, k ->
+    val p = m.measure(k.copy(minHeight = 0, maxHeight = Constraints.Infinity)); val h = visible.roundToPx()
+    layout(p.width, h) { p.place(0, (h - p.height) / 2) }
+}
+
 @Composable
 fun Slider(value: Float, range: ClosedFloatingPointRange<Float>, label: String, set: (Float) -> Unit) {
     val p = c
     val src = remember { MutableInteractionSource() }
     val focus by src.collectIsFocusedAsState()
-    androidx.compose.material3.Slider(value, set, Modifier.fillMaxWidth().height(48.dp).focusRing(focus, Radius.xs).semantics { contentDescription = label }, valueRange = range, interactionSource = src,
+    androidx.compose.material3.Slider(value, set, Modifier.fillMaxWidth().countsAs(24.dp).height(48.dp).focusRing(focus, Radius.xs).semantics { contentDescription = label }, valueRange = range, interactionSource = src,
         thumb = { Box(Modifier.size(24.dp).dropShadow(CircleShape, Shadow(8.dp, Color.Black.copy(alpha = if (p.light) 0.12f else 0.4f), offset = DpOffset(0.dp, 2.dp))).clip(CircleShape).background(p.textHigh)) },
         track = {
             val f = ((value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
@@ -262,8 +277,8 @@ fun Field(value: String, label: String, icon: Glyph? = null, prefix: String = ""
     val focus by src.collectIsFocusedAsState()
     BasicTextField(value, set, Modifier.fillMaxWidth().focusRing(focus, Radius.sm).semantics { contentDescription = label }, textStyle = Type.body.copy(color = p.textHigh), singleLine = true, cursorBrush = SolidColor(p.teal), interactionSource = src,
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = keyboard), visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None) { inner ->
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(Radius.sm)).background(p.surface).border(1.5.dp, if (attention) p.orange else p.borderStrong, RoundedCornerShape(Radius.sm)).padding(horizontal = 16.dp, vertical = 8.dp),
-            Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(Radius.sm)).background(p.surface).border(1.5.dp, if (attention) p.orange else p.borderStrong, RoundedCornerShape(Radius.sm)).padding(horizontal = Space.m, vertical = Space.xs),
+            Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
             icon?.let { Icon(it, 20.dp, p.textMedium) }
             Row(Modifier.weight(1f)) {
                 if (prefix.isNotEmpty()) Text(prefix, color = p.textMedium)
@@ -280,7 +295,7 @@ fun Field(value: String, label: String, icon: Glyph? = null, prefix: String = ""
 fun QuickAction(icon: Glyph, label: String, modifier: Modifier, on: Boolean = false, enabled: Boolean = true, toggles: Boolean = true, press: () -> Unit) {
     val p = c
     Press(press, modifier.heightIn(min = 88.dp), Radius.md, if (on) selectedFill() else p.surface, p.elevated, if (on) p.teal else p.border, light = if (on) p.glowSoft to 20.dp else null, enabled = enabled) {
-        Column(Modifier.semantics { if (toggles) stateDescription = t(if (on) S.value_on else S.value_off) }.padding(4.dp, 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+        Column(Modifier.semantics { if (toggles) stateDescription = t(if (on) S.value_on else S.value_off) }.padding(Space.xxs, Space.s), Arrangement.spacedBy(Space.xs), Alignment.CenterHorizontally) {
             Icon(icon, tint = when { on -> p.teal; !enabled -> p.textDisabled; else -> p.textHigh })
             OneLine(label, Type.labelS.copy(letterSpacing = (-0.01).em), if (enabled || on) p.textHigh else p.textDisabled)
         }
@@ -300,7 +315,7 @@ fun OneLine(text: String, style: TextStyle, color: Color = LocalContentColor.cur
 @Composable
 private fun Tile(onClick: () -> Unit, label: String, modifier: Modifier, edge: Color, enabled: Boolean, content: @Composable ColumnScope.() -> Unit) =
     Press(onClick, modifier.heightIn(min = 124.dp).semantics { contentDescription = label }, Radius.md, c.surface, c.elevated, edge, enabled = enabled) {
-        Column(Modifier.clearAndSetSemantics {}.padding(8.dp, 12.dp), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally, content)
+        Column(Modifier.clearAndSetSemantics {}.padding(Space.xs, Space.s), Arrangement.spacedBy(Space.xxs), Alignment.CenterHorizontally, content)
     }
 
 const val BATTERY_LOW = 20
@@ -334,9 +349,9 @@ fun ModeTile(name: String?, icon: Glyph, tint: Color, modifier: Modifier, enable
 
 @Composable
 fun ActionCard(icon: Glyph, title: String, subtitle: String?, tone: Tone = Tone.TEAL, onClick: () -> Unit) = Press(onClick, Modifier.fillMaxWidth().heightIn(min = 80.dp), Radius.md, c.surface, c.elevated, c.border) {
-    Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(Space.m), Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(Radius.sm)).background(tone.tint()), Alignment.Center) { Icon(icon, 28.dp, tone.ink()) }
-        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Text(title, style = Type.h3); subtitle?.let { Text(it, color = c.textMedium, style = Type.bodyS) } }
+        Column(Modifier.weight(1f)) { Text(title, style = Type.h3); subtitle?.let { Text(it, color = c.textMedium, style = Type.bodyS) } }
         Icon(Glyph.CHEVRON_RIGHT, 20.dp, c.textLow)
     }
 }
@@ -345,7 +360,7 @@ fun ActionCard(icon: Glyph, title: String, subtitle: String?, tone: Tone = Tone.
 @Composable
 fun Notice(text: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(Radius.md)
-    Row(modifier.fillMaxWidth().clip(shape).background(c.orangeTint.compositeOver(c.surface)).border(1.dp, c.orange, shape).padding(16.dp, 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().clip(shape).background(c.orangeTint.compositeOver(c.surface)).border(1.dp, c.orange, shape).padding(Space.m, Space.s).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
         Icon(Glyph.TRIANGLE_ALERT, tint = c.orange); Text(text, style = Type.row)
     }
 }
@@ -353,7 +368,7 @@ fun Notice(text: String, modifier: Modifier = Modifier) {
 data class Figure(val icon: Glyph?, val value: String, val unit: String, val label: String)
 
 @Composable
-fun Stat(f: Figure, modifier: Modifier = Modifier) = Column(modifier.padding(horizontal = 8.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+fun Stat(f: Figure, modifier: Modifier = Modifier) = Column(modifier.padding(horizontal = Space.xs).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(Space.xxs), Alignment.CenterHorizontally) {
     f.icon?.let { Icon(it, 24.dp, c.textMedium, stroke = 1.75f) }
     Text(buildAnnotatedString {
         append(f.value)
@@ -365,7 +380,7 @@ fun Stat(f: Figure, modifier: Modifier = Modifier) = Column(modifier.padding(hor
 @Composable
 fun Figures(items: List<Figure>, modifier: Modifier = Modifier) {
     val line = c.border
-    Row(modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.m)) {
         items.forEachIndexed { i, f -> Stat(f, Modifier.weight(1f).drawBehind { if (i > 0) drawLine(line, Offset.Zero, Offset(0f, size.height), 1.dp.toPx()) }) }
     }
 }
@@ -374,7 +389,7 @@ fun Figures(items: List<Figure>, modifier: Modifier = Modifier) {
 @Composable
 fun StatsCard(title: String, items: List<Figure>, icon: Glyph = Glyph.CHART_COLUMN, onMore: (() -> Unit)? = null) = Card(padding = 0.dp) {
     val head: @Composable BoxScope.() -> Unit = {
-        Row(Modifier.fillMaxWidth().padding(16.dp, 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(Space.m, Space.xs), Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
             Icon(icon, tint = c.teal); Text(title, Modifier.weight(1f), style = Type.h3)
             if (onMore != null) Icon(Glyph.CHEVRON_RIGHT, 20.dp, c.textLow)
         }
@@ -391,22 +406,22 @@ fun BarChart(bars: List<Pair<String, Double>>, unit: String, label: String, heig
     val best = bars.indices.maxBy { bars[it].second }.takeIf { bars[it].second > 0 }
     val line = c.border
     val spoken = "$label: " + bars.filter { it.second > 0 }.joinToString { "${it.first} ${n1(it.second)} $unit" }.ifEmpty { "0 $unit" }
-    Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }, Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }, Arrangement.spacedBy(Space.xs)) {
         Row(Modifier.fillMaxWidth().height(height + 24.dp).drawBehind {
             val from = 24.dp.toPx()
             for (i in 0..3) { val y = from + (size.height - from) * i / 3; drawLine(line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx()) }
-        }, Arrangement.spacedBy(8.dp), Alignment.Bottom) {
+        }, Arrangement.spacedBy(Space.xs), Alignment.Bottom) {
             bars.forEachIndexed { i, (_, v) ->
                 val lit = i == best
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (lit) Text(n1(v), Modifier.wrapContentWidth(unbounded = true).padding(bottom = 4.dp), style = Type.labelS.copy(fontSize = 12.sp, fontWeight = Type.label.fontWeight), maxLines = 1, softWrap = false)
+                    if (lit) Text(n1(v), Modifier.wrapContentWidth(unbounded = true).padding(bottom = Space.xxs), style = Type.labelS.copy(fontSize = 12.sp, fontWeight = Type.label.fontWeight), maxLines = 1, softWrap = false)
                     val round = RoundedCornerShape(topStart = Radius.xs, topEnd = Radius.xs)
                     Box(Modifier.widthIn(max = 28.dp).fillMaxWidth().height((height * (v / top).toFloat()).coerceAtLeast(3.dp))
                         .then(if (lit) Modifier.dropShadow(round, Shadow(24.dp, c.glow)) else Modifier).clip(round).background(if (lit) c.teal else c.tealDark))
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.xs)) {
             bars.forEachIndexed { i, (l, _) -> Text(l, Modifier.weight(1f).wrapContentWidth(unbounded = true), if (i == best) c.textHigh else c.textMedium, style = Type.caption, maxLines = 1, softWrap = false) }
         }
     }
@@ -414,8 +429,14 @@ fun BarChart(bars: List<Pair<String, Double>>, unit: String, label: String, heig
 
 // --- lists ---
 
+/** A title with what belongs to it. Further from what is above than from its own content, so it is clear what it heads. */
 @Composable
-fun SectionTitle(text: String) = Text(text, Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp).semantics { heading() }, style = Type.h3)
+fun Section(title: String, note: String? = null, first: Boolean = false, content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().padding(top = if (first) 0.dp else Space.l - Space.m), Arrangement.spacedBy(Space.xs)) {
+        Text(title, Modifier.semantics { heading() }, style = Type.h3)
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m), content = content)
+        note?.let { Text(it, color = c.textMedium, style = Type.caption) }
+    }
 
 /** Every row draws its own top line; the one of the first row falls together with the edge of the card. */
 @Composable
@@ -425,13 +446,13 @@ fun ListGroup(content: @Composable ColumnScope.() -> Unit) = Column(
 @Composable
 private fun RowBody(icon: Glyph?, title: String, subtitle: String?, value: String?, tone: Tone, faded: Boolean, bar: (@Composable () -> Unit)?, end: @Composable () -> Unit) {
     val below = largeText && (value?.length ?: 0) > 8
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(16.dp, 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(Space.m, Space.xs), Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
         icon?.let { Box(Modifier.size(36.dp).clip(RoundedCornerShape(Radius.xs)).background(c.elevated), Alignment.Center) { Icon(it, 20.dp, if (faded) c.textDisabled else tone.ink()) } }
         Column(Modifier.weight(1f)) {
             Text(title, color = if (faded) c.textDisabled else c.textHigh, style = Type.row)
             subtitle?.let { Text(it, color = if (tone == Tone.ORANGE) c.orange else c.textMedium, style = Type.caption) }
             if (below) Text(value!!, color = c.textMedium, style = Type.bodyS)
-            bar?.let { Box(Modifier.padding(top = 8.dp, bottom = 4.dp)) { it() } }
+            bar?.let { Box(Modifier.padding(top = Space.xs, bottom = Space.xxs)) { it() } }
         }
         if (value != null && !below) Text(value, Modifier.widthIn(max = 168.dp), c.textMedium, style = Type.bodyS, textAlign = TextAlign.End)
         end()
@@ -447,15 +468,15 @@ fun ListRow(icon: Glyph?, title: String, subtitle: String? = null, value: String
     else Press(onClick, Modifier.fillMaxWidth().topLine(), 0.dp, enabled = enabled, insideRing = true) { RowBody(icon, title, subtitle, value, tone, !enabled, bar) { Icon(Glyph.CHEVRON_RIGHT, 20.dp, if (enabled) c.textLow else c.textDisabled) } }
 }
 
-/** Only the switch can be pressed, not the row. */
+/** Only the switch can be pressed, not the row. It counts for its visible height, so the row is as high as any other; it can be touched over 48 dp. */
 @Composable
 fun SwitchRow(icon: Glyph?, title: String, on: Boolean, subtitle: String? = null, enabled: Boolean = true, set: (Boolean) -> Unit) =
-    Box(Modifier.topLine()) { RowBody(icon, title, subtitle, null, Tone.TEAL, false, null) { Switch(on, title, enabled, set) } }
+    Box(Modifier.topLine()) { RowBody(icon, title, subtitle, null, Tone.TEAL, false, null) { Box(Modifier.countsAs(32.dp)) { Switch(on, title, enabled, set) } } }
 
 @Composable
 fun OptionCard(icon: Glyph?, title: String, description: String?, on: Boolean, enabled: Boolean = true, choose: () -> Unit) =
     Press(choose, Modifier.fillMaxWidth().heightIn(min = 72.dp), Radius.sm, if (on) selectedFill() else c.surface, c.elevated, if (on) c.teal else c.border, 1.5.dp, if (on) c.glowSoft to 20.dp else null, enabled, Role.RadioButton, on) {
-        Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(Space.m, Space.s), Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
             icon?.let { Icon(it, tint = if (on) c.teal else c.textMedium) }
             Column(Modifier.weight(1f)) { Text(title, style = Type.label); description?.let { Text(it, color = c.textMedium, style = Type.caption) } }
             Box(Modifier.size(22.dp).border(2.dp, if (on) c.teal else c.borderStrong, CircleShape), Alignment.Center) { if (on) Box(Modifier.size(10.dp).clip(CircleShape).background(c.teal)) }
@@ -464,14 +485,14 @@ fun OptionCard(icon: Glyph?, title: String, description: String?, on: Boolean, e
 
 // --- bars and sheets ---
 
-/** Title centred, one action at most on each side. [wordmark] is the app name in tracked capitals. */
+/** Title centred, one action at most on each side; their icons line up with the edges of the cards. [wordmark] is the app name in tracked capitals; half of the tracking after the last letter is taken back. */
 @Composable
 fun TopBar(title: String, wordmark: Boolean = false, back: (() -> Unit)? = null, close: Boolean = false, action: (@Composable () -> Unit)? = null) =
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(48.dp)) { back?.let { IconButton(if (close) Glyph.X else Glyph.ARROW_LEFT, t(if (close) S.action_close else S.action_back), rank = IconRank.GHOST, onClick = it) } }
-        if (wordmark) Text(title.uppercase(), Modifier.weight(1f).padding(start = 10.dp).semantics { heading(); contentDescription = title }, style = Type.wordmark, textAlign = TextAlign.Center, maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, 20.sp, 0.5.sp))
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.offset(x = -Space.ghost).size(48.dp)) { back?.let { IconButton(if (close) Glyph.X else Glyph.ARROW_LEFT, t(if (close) S.action_close else S.action_back), rank = IconRank.GHOST, onClick = it) } }
+        if (wordmark) Text(title.uppercase(), Modifier.weight(1f).offset(x = 5.dp).semantics { heading(); contentDescription = title }, style = Type.wordmark, textAlign = TextAlign.Center, maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, 20.sp, 0.5.sp))
         else Text(title, Modifier.weight(1f).semantics { heading() }, style = Type.h3, textAlign = TextAlign.Center)
-        Box(Modifier.size(48.dp)) { action?.invoke() }
+        Box(Modifier.offset(x = Space.ghost).size(48.dp)) { action?.invoke() }
     }
 
 data class Destination<T>(val value: T, val icon: Glyph, val label: String)
@@ -480,12 +501,12 @@ data class Destination<T>(val value: T, val icon: Glyph, val label: String)
 fun <T> BottomNav(items: List<Destination<T>>, now: T, modifier: Modifier = Modifier, go: (T) -> Unit) {
     val name = t(S.nav_main)
     val shape = RoundedCornerShape(Radius.xl)
-    Row(modifier.fillMaxWidth().height(72.dp).elevation3(Radius.xl).clip(shape).background(c.elevated).border(1.dp, c.border, shape).padding(horizontal = 8.dp).selectableGroup().semantics { contentDescription = name }) {
+    Row(modifier.fillMaxWidth().height(72.dp).elevation3(Radius.xl).clip(shape).background(c.elevated).border(1.dp, c.border, shape).padding(horizontal = Space.xs).selectableGroup().semantics { contentDescription = name }) {
         items.forEach { d ->
             val on = d.value == now
             val ink by animateColorAsState(if (on) c.teal else c.textMedium, quick(), label = "tab")
             Press({ go(d.value) }, Modifier.weight(1f).fillMaxHeight(), Radius.lg, pressed = Color.Transparent, role = Role.Tab, selected = on, insideRing = true) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
                     Icon(d.icon, tint = ink); OneLine(d.label, (if (on) Type.labelS.copy(fontWeight = Type.label.fontWeight) else Type.labelS).fixed(), ink)
                 }
             }
@@ -498,12 +519,14 @@ fun <T> BottomNav(items: List<Destination<T>>, now: T, modifier: Modifier = Modi
 fun Sheet(title: String, close: () -> Unit, text: String? = null, action: String? = null, enabled: Boolean = true, icon: Glyph? = null, onAction: () -> Unit = {}, content: (@Composable ColumnScope.() -> Unit)? = null) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(close, sheetState = state, shape = RoundedCornerShape(topStart = Radius.lg, topEnd = Radius.lg), containerColor = c.elevated, contentColor = c.textHigh, scrimColor = c.scrim, tonalElevation = 0.dp, dragHandle = null) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp)) {
-            Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f).semantics { heading() }, style = Type.h2)
-                IconButton(Glyph.X, t(S.action_close), rank = IconRank.GHOST, onClick = close)
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = Space.m, end = Space.m, top = Space.xs, bottom = Space.l), Arrangement.spacedBy(Space.m)) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f).semantics { heading() }, style = Type.h2)
+                    IconButton(Glyph.X, t(S.action_close), Modifier.offset(x = Space.ghost), IconRank.GHOST, onClick = close)
+                }
+                text?.let { Text(it, color = c.textMedium, style = Type.bodyS) }
             }
-            text?.let { Text(it, Modifier.padding(horizontal = 4.dp), c.textMedium, style = Type.bodyS) }
             content?.invoke(this)
             action?.let { Button(it, Modifier.fillMaxWidth(), icon = icon, large = true, enabled = enabled, onClick = onAction) }
         }
@@ -517,7 +540,7 @@ data class Choice<T>(val value: T, val title: String, val description: String? =
 fun <T> ChoiceSheet(title: String, text: String?, options: List<Choice<T>>, now: T?, close: () -> Unit, enabled: Boolean = true, action: String = t(S.action_apply), apply: (T) -> Unit) {
     var chosen by remember { mutableStateOf(now) }
     Sheet(title, close, text, action, enabled && chosen != null, onAction = { chosen?.let(apply); close() }) {
-        Column(Modifier.selectableGroup().semantics { contentDescription = title }, Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.selectableGroup().semantics { contentDescription = title }, Arrangement.spacedBy(Space.xs)) {
             options.forEach { o -> OptionCard(o.icon, o.title, o.description, chosen == o.value) { chosen = o.value } }
         }
     }
@@ -525,18 +548,21 @@ fun <T> ChoiceSheet(title: String, text: String?, options: List<Choice<T>>, now:
 
 /** A screen under the status bar: bar on top, then a column that scrolls behind the floating navigation. */
 @Composable
-fun Page(bar: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 16.dp)) {
+fun Page(bar: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = Space.m)) {
     bar()
-    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = LocalBottom.current), Arrangement.spacedBy(16.dp), content = content)
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = Space.xs, bottom = LocalBottom.current), Arrangement.spacedBy(Space.m), content = content)
 }
 
 /** Space at the end of a screen, so its last card can scroll clear of the navigation. */
 val LocalBottom = compositionLocalOf { 24.dp }
 
-@Composable fun Art(size: Dp, modifier: Modifier = Modifier) {
+/** The scooter with its light under it. As large as what is drawn, without the empty edge an icon has, so it lines up like everything else. */
+@Composable fun Art(width: Dp, modifier: Modifier = Modifier) {
     val teal = c.teal; val glow = c.glow
-    Box(modifier.size(size)) {
-        Icon(Glyph.SCOOTER, size, c.borderStrong, stroke = 0.9f)
-        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).fillMaxWidth(0.76f).height(3.dp).glow(glow, 24.dp, 2.dp).background(teal, RoundedCornerShape(2.dp)))
+    // The drawing covers 1.55 to 22.45 by 3.55 to 20.45 of the 24 units of the icon.
+    val u = width / 20.9f
+    Box(modifier.size(width, u * 16.9f + 11.dp)) {
+        Box(Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).offset(u * -1.55f, u * -3.55f)) { Icon(Glyph.SCOOTER, u * 24, c.borderStrong, stroke = 0.9f) }
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.87f).height(3.dp).glow(glow, 24.dp, 2.dp).background(teal, RoundedCornerShape(2.dp)))
     }
 }

@@ -51,11 +51,11 @@ fun RideDetailScreen(id: Long, close: () -> Unit) {
         StatsCard(t(S.data_ride_stats), rideFigures(ride.distanceKm, ride.movingMs, t(S.data_distance)))
         val here = samples.getOrNull(at)
         val shape = RoundedCornerShape(Radius.md)
-        if (track.size >= 2) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (track.size >= 2) Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             val spot = here?.let { h -> track.lastOrNull { it.time <= h.time } ?: track.first() }
             MapBox(MapContent(track = track, topSpeed = ride.maxSpeedKmh, start = track.first().run { LatLon(lat!!, lon!!) }, here = spot?.run { LatLon(lat!!, lon!!) }), focus, Modifier.fillMaxWidth().height(320.dp).clip(shape).border(1.dp, c.border, shape))
             // What the colours of the route mean.
-            Row(Modifier.padding(horizontal = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.xs), Alignment.CenterVertically) {
                 Text("0", color = c.textMedium, style = Type.caption)
                 Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(c.borderStrong, c.tealDark, c.teal))))
                 Text(speed0(ride.maxSpeedKmh), color = c.textMedium, style = Type.caption)
@@ -69,25 +69,26 @@ fun RideDetailScreen(id: Long, close: () -> Unit) {
                 Stat(Figure(null, n0(here.powerW), "W", t(S.data_power)), Modifier.weight(1f))
                 Stat(Figure(null, "${here.battery}%", "", t(S.data_battery)), Modifier.weight(1f))
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.m))
             Slider(at.toFloat(), 0f..samples.lastIndex.toFloat(), t(S.ride_moment)) { playing = false; at = it.toInt() }
         }
         Chart(t(S.data_speed), Look.speedUnit, samples, at, { playing = false; at = it }) { Look.distance(it.speedKmh) }
         Chart(t(S.data_power), "W", samples, at, { playing = false; at = it }) { it.powerW }
 
-        SectionTitle(t(S.ride_numbers))
-        ListGroup {
-            ride.gear?.let { g -> Gear.entries.getOrNull(g) }?.let { ListRow(Glyph.SLIDERS_HORIZONTAL, t(S.mode_title), value = gearName(it)) }
-            ListRow(Glyph.GAUGE, t(S.data_fastest), value = speed1(ride.maxSpeedKmh))
-            ListRow(Glyph.CLOCK, t(S.ride_total_time), value = "${hm(ride.end - ride.start)} h")
-            ListRow(Glyph.BATTERY_MEDIUM, t(S.data_battery), value = "${ride.batteryStart}% – ${ride.batteryEnd}%")
-            ListRow(Glyph.ZAP, t(S.ride_energy), value = "${n0(ride.energyWh)} Wh")
-            ride.whPerKm?.let { ListRow(Glyph.LEAF, t(S.data_usage), value = "${n1(usage(it))} $usageUnit") }
-            ListRow(Glyph.RECYCLE, t(S.ride_recovered), value = "${n1(ride.regenWh)} Wh")
-            ListRow(Glyph.THERMOMETER, t(S.ride_controller_max), value = "${ride.maxControllerTemp} °C")
-            ListRow(Glyph.THERMOMETER, t(S.ride_motor_max), value = "${ride.maxMotorTemp} °C")
+        Section(t(S.ride_numbers)) {
+            ListGroup {
+                ride.gear?.let { g -> Gear.entries.getOrNull(g) }?.let { ListRow(Glyph.SLIDERS_HORIZONTAL, t(S.mode_title), value = gearName(it)) }
+                ListRow(Glyph.GAUGE, t(S.data_fastest), value = speed1(ride.maxSpeedKmh))
+                ListRow(Glyph.CLOCK, t(S.ride_total_time), value = "${hm(ride.end - ride.start)} h")
+                ListRow(Glyph.BATTERY_MEDIUM, t(S.data_battery), value = "${ride.batteryStart}% – ${ride.batteryEnd}%")
+                ListRow(Glyph.ZAP, t(S.ride_energy), value = "${n0(ride.energyWh)} Wh")
+                ride.whPerKm?.let { ListRow(Glyph.LEAF, t(S.data_usage), value = "${n1(usage(it))} $usageUnit") }
+                ListRow(Glyph.RECYCLE, t(S.ride_recovered), value = "${n1(ride.regenWh)} Wh")
+                ListRow(Glyph.THERMOMETER, t(S.ride_controller_max), value = "${ride.maxControllerTemp} °C")
+                ListRow(Glyph.THERMOMETER, t(S.ride_motor_max), value = "${ride.maxMotorTemp} °C")
+            }
+            Button(t(S.ride_delete), Modifier.fillMaxWidth(), Rank.TERTIARY, Glyph.TRASH_2) { confirm = true }
         }
-        Button(t(S.ride_delete), Modifier.fillMaxWidth(), Rank.TERTIARY, Glyph.TRASH_2) { confirm = true }
     }
 
     if (confirm) Sheet(t(S.ride_delete), { confirm = false }, t(S.ride_delete_text), t(S.action_remove), icon = Glyph.TRASH_2, onAction = { scope.launch { dao.delete(id); close() } })
@@ -119,7 +120,7 @@ private fun Chart(title: String, unit: String, samples: List<Sample>, at: Int, p
             Text(title, Modifier.weight(1f), style = Type.h3)
             Text(t(S.ride_max, "${n0(top)} $unit"), color = c.textMedium, style = Type.caption)
         }
-        Canvas(Modifier.fillMaxWidth().height(130.dp).padding(top = 12.dp).pointerInput(samples) {
+        Canvas(Modifier.fillMaxWidth().height(130.dp).padding(top = Space.s).pointerInput(samples) {
             fun find(x: Float) { val time = t0 + (x / size.width * span).toLong(); picked(samples.binarySearchBy(time) { it.time }.let { if (it < 0) -it - 1 else it }.coerceIn(0, samples.lastIndex)) }
             detectHorizontalDragGestures(onDragStart = { find(it.x) }) { change, _ -> find(change.position.x) }
         }.pointerInput(samples) {

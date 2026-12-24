@@ -32,15 +32,16 @@ fun ScooterScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs, open: (V
     val blocked = when { !ui.connected -> t(S.status_not_connected); !ui.still -> t(S.vehicle_stop); else -> null }
 
     Page({ TopBar(t(S.nav_vehicle)) { IconButton(Glyph.REFRESH_CW, t(S.vehicle_read_again), rank = IconRank.GHOST, enabled = ui.free) { step.readInfo() } } }) {
-        Card(Modifier.heightIn(min = 152.dp)) {
+        Card {
             Box(Modifier.fillMaxWidth()) {
-                Art(if (largeText) 96.dp else 132.dp, Modifier.align(Alignment.TopEnd).offset(y = (-12).dp))
-                Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-                    Text(if (prefs.demo) t(S.status_demo) else prefs.modelName ?: "–", Modifier.fillMaxWidth().padding(end = if (largeText) 104.dp else 60.dp), style = Type.product, maxLines = 1, softWrap = false, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(androidx.compose.ui.unit.TextUnit(20f, androidx.compose.ui.unit.TextUnitType.Sp), Type.product.fontSize))
-                    Text(if (prefs.demo || prefs.modelName == prefs.name) "Pure" else "${shownName(prefs)} · Pure", color = c.textMedium, style = Type.bodyS)
+                val art = if (largeText) 88.dp else 112.dp
+                Art(art, Modifier.align(Alignment.CenterEnd))
+                Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.xs)) {
+                    Text(if (prefs.demo) t(S.status_demo) else prefs.modelName ?: "–", Modifier.fillMaxWidth().padding(end = art * 0.5f), style = Type.product, maxLines = 1, softWrap = false, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(androidx.compose.ui.unit.TextUnit(20f, androidx.compose.ui.unit.TextUnitType.Sp), Type.product.fontSize))
+                    // Reading takes a second; said on an existing line, so the card keeps its height.
+                    Text(if (reading) t(S.vehicle_reading) else if (prefs.demo || prefs.modelName == prefs.name) "Pure" else "${shownName(prefs)} · Pure", color = c.textMedium, style = Type.bodyS)
                     Badge(linkText(ui), if (ui.connected) Tone.GREEN else Tone.NEUTRAL)
-                    if (reading) Text(t(S.vehicle_reading), color = c.textMedium, style = Type.caption)
-                    else if (!ui.connected && prefs.identity != null) Text(t(S.vehicle_offline), color = c.textMedium, style = Type.caption)
+                    if (!reading && !ui.connected && prefs.identity != null) Text(t(S.vehicle_offline), color = c.textMedium, style = Type.caption)
                 }
             }
         }
@@ -104,7 +105,7 @@ fun ScooterScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs, open: (V
 fun DetailsScreen(ui: ScooterUi, prefs: Prefs, back: () -> Unit) = Page({ TopBar(t(S.vehicle_details_title), back = back) }) {
     val id = prefs.identity
     SelectionContainer {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             ListGroup {
                 ListRow(null, t(S.vehicle_name), value = shownName(prefs))
                 listOf(S.vehicle_model to id?.model, S.vehicle_type to id?.type, S.vehicle_serial to id?.serial, S.vehicle_firmware to id?.firmware, S.vehicle_hardware to id?.hardware,
@@ -123,7 +124,7 @@ fun DetailsScreen(ui: ScooterUi, prefs: Prefs, back: () -> Unit) = Page({ TopBar
 fun ControllerScreen(ui: ScooterUi, back: () -> Unit) = Page({ TopBar(t(S.vehicle_controller), back = back) }) {
     val p = ui.extras?.params
     if (p == null) { ListGroup { ListRow(Glyph.INFO, t(S.status_not_connected)) }; return@Page }
-    Text(t(S.vehicle_controller_note), Modifier.padding(horizontal = 4.dp), c.textMedium, style = Type.bodyS)
+    Text(t(S.vehicle_controller_note), color = c.textMedium, style = Type.bodyS)
     ListGroup {
         ListRow(null, t(S.ctl_limit), value = speed0(p.speedLimitKmh))
         ui.limits?.caps?.let { ListRow(null, t(S.mode_eco), value = speed0(it.eco.toDouble())); ListRow(null, t(S.mode_comfort), value = speed0(it.comfort.toDouble())); ListRow(null, t(S.mode_sport), value = speed0(it.sport.toDouble())) }
@@ -143,7 +144,7 @@ fun PinSheet(title: String, text: String, labels: List<String>, action: String, 
     val pins = remember { mutableStateListOf(*Array(labels.size) { "" }) }
     val same = labels.size < 3 || pins[1] == pins[2]
     Sheet(title, close, text, action, enabled && pins.all(At::isValidPin) && same, onAction = { ok(pins.toList()); close() }) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             labels.forEachIndexed { i, l -> Field(pins[i], "$l (${t(S.vehicle_pin_digits)})", Glyph.KEY_ROUND, keyboard = KeyboardType.NumberPassword, secret = true, attention = i == 2 && pins[2].length == 6 && !same) { v -> pins[i] = v.filter { it in '0'..'9' }.take(6) } }
             more?.invoke()
         }

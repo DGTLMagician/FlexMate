@@ -61,14 +61,14 @@ fun MapScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs, rides: List<
     val density = LocalDensity.current
     var cardHeight by remember { mutableStateOf(160.dp) }
     val shape = RoundedCornerShape(Radius.md)
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(start = 16.dp, end = 16.dp, bottom = LocalBottom.current)) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(start = Space.m, end = Space.m, bottom = LocalBottom.current)) {
         TopBar(t(S.nav_map))
-        Box(Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp).clip(shape).border(1.dp, c.border, shape)) {
+        Box(Modifier.weight(1f).fillMaxWidth().padding(top = Space.xs).clip(shape).border(1.dp, c.border, shape)) {
             val only = routes.orEmpty().singleOrNull()
             MapBox(MapContent(routes.orEmpty(), start = only?.first(), parked = spot, me = me), focus, Modifier.fillMaxSize(),
-                PaddingValues(48.dp, 72.dp, 64.dp, cardHeight + 88.dp), PaddingValues(start = 12.dp, end = 76.dp, bottom = cardHeight + 24.dp))
-            IconButton(Glyph.LAYERS, t(S.map_layers), Modifier.align(Alignment.TopEnd).padding(12.dp)) { layers = true }
-            Column(Modifier.align(Alignment.BottomCenter).padding(12.dp), Arrangement.spacedBy(12.dp), Alignment.End) {
+                PaddingValues(48.dp, 72.dp, 64.dp, cardHeight + 88.dp), PaddingValues(start = Space.m, end = 80.dp, bottom = cardHeight + 32.dp))
+            IconButton(Glyph.LAYERS, t(S.map_layers), Modifier.align(Alignment.TopEnd).padding(Space.m)) { layers = true }
+            Column(Modifier.align(Alignment.BottomCenter).padding(Space.m), Arrangement.spacedBy(Space.m), Alignment.End) {
                 IconButton(Glyph.LOCATE_FIXED, t(S.map_my_location), rank = IconRank.FILLED) {
                     if (step.location.allowed) locate(true) else ask.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                 }
@@ -80,11 +80,11 @@ fun MapScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs, rides: List<
                         Text(t(S.map_last_parked), style = Type.h3)
                         Text(listOfNotNull(moment(parked.time), away?.let { t(S.map_away, metres(it)) }, if (parked.locked) null else t(S.map_not_locked)).joinToString(" · "), color = c.textMedium, style = Type.bodyS)
                     }
-                    if (!near && Pending.FIND !in ui.pending) Text(t(S.map_find_hint), Modifier.padding(top = 4.dp), c.textMedium, style = Type.caption)
-                    Spacer(Modifier.height(12.dp))
+                    if (!near && Pending.FIND !in ui.pending) Text(t(S.map_find_hint), Modifier.padding(top = Space.xxs), c.textMedium, style = Type.caption)
+                    Spacer(Modifier.height(Space.m))
                     Button(t(S.action_find_vehicle), Modifier.fillMaxWidth(), icon = Glyph.LIGHTBULB, enabled = near) { step.findScooter() }
                     if (parked != null) {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Space.xs))
                         Button(t(S.action_route), Modifier.fillMaxWidth(), Rank.SECONDARY, Glyph.NAVIGATION) {
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "geo:${parked.lat},${parked.lon}?q=${parked.lat},${parked.lon}(Scooter)".toUri())) }.onFailure { step.show(t(S.map_no_app)) }
                         }

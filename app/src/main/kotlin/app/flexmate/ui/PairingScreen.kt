@@ -44,7 +44,7 @@ fun PairingScreen(step: ScooterController) {
     @Composable fun line(text: String) = Text(text, Modifier.fillMaxWidth(), c.textMedium, textAlign = TextAlign.Center)
     CompositionLocalProvider(LocalBottom provides 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()) {
         Page({ TopBar("FlexMate", wordmark = true) }) {
-            Art(240.dp, Modifier.align(Alignment.CenterHorizontally).padding(24.dp))
+            Art(208.dp, Modifier.align(Alignment.CenterHorizontally).padding(vertical = Space.l))
             Text(t(S.pair_title), Modifier.fillMaxWidth().semantics { heading() }, style = Type.h1, textAlign = TextAlign.Center)
             when {
                 !allowed -> line(t(S.pair_permission))
@@ -59,7 +59,7 @@ fun PairingScreen(step: ScooterController) {
                     line(t(S.pair_hint)); line(t(S.pair_hint_app))
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.xs))
             if (!allowed) Button(t(S.pair_continue), Modifier.fillMaxWidth(), large = true) {
                 ask.launch(buildList {
                     add(Manifest.permission.BLUETOOTH_SCAN); add(Manifest.permission.BLUETOOTH_CONNECT)

@@ -49,38 +49,41 @@ fun RidesScreen(step: ScooterController, rides: List<Ride>, stats: Stats, open: 
         Segmented(listOf(Span.WEEK to t(S.data_week), Span.MONTH to t(S.data_month), Span.YEAR to t(S.data_year), Span.ALL to t(S.data_all)), span, t(S.nav_rides)) { span = it }
         StatsCard(span.title(), figures)
         Card { BarChart(labels(bars, span), Look.distanceUnit, t(when (span) { Span.WEEK -> S.data_distance_per_day; Span.MONTH -> S.data_distance_per_week; else -> S.data_distance_per_month })) }
-        if (stats.streak > 0 || stats.longest != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (stats.streak > 0 || stats.longest != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             if (stats.streak > 0) Badge(if (stats.streak == 1) t(S.data_streak_one) else t(S.data_streak, stats.streak), Tone.TEAL, Glyph.FLAME)
             stats.longest?.let { Badge(t(S.data_record, km1(it.distanceKm)), icon = Glyph.TROPHY) }
         }
 
-        SectionTitle(t(S.data_recent_rides))
-        if (inSpan.isEmpty()) ListGroup { ListRow(Glyph.ROUTE, t(S.data_no_rides), t(S.data_no_rides_sub)) }
-        else {
-            // A handful of rides is found by looking; a longer list gets a search field.
-            if (inSpan.size > PAGE / 2) Field(search, t(S.data_search), Glyph.SEARCH) { search = it; show = PAGE }
-            val hits = if (inSpan.size > PAGE / 2 && search.isNotBlank()) inSpan.filter { r -> "${moment(r.start)} ${line(r)}".contains(search.trim(), ignoreCase = true) } else inSpan
-            ListGroup {
-                if (hits.isEmpty()) ListRow(Glyph.SEARCH, t(S.data_no_match))
-                hits.take(show).forEach { r -> ListRow(Glyph.CLOCK, moment(r.start), line(r)) { open(r.id) } }
+        Section(t(S.data_recent_rides)) {
+            if (inSpan.isEmpty()) ListGroup { ListRow(Glyph.ROUTE, t(S.data_no_rides), t(S.data_no_rides_sub)) }
+            else {
+                // A handful of rides is found by looking; a longer list gets a search field.
+                if (inSpan.size > PAGE / 2) Field(search, t(S.data_search), Glyph.SEARCH) { search = it; show = PAGE }
+                val hits = if (inSpan.size > PAGE / 2 && search.isNotBlank()) inSpan.filter { r -> "${moment(r.start)} ${line(r)}".contains(search.trim(), ignoreCase = true) } else inSpan
+                ListGroup {
+                    if (hits.isEmpty()) ListRow(Glyph.SEARCH, t(S.data_no_match))
+                    hits.take(show).forEach { r -> ListRow(Glyph.CLOCK, moment(r.start), line(r)) { open(r.id) } }
+                }
+                if (hits.size > show) Button(t(S.data_more_rides), Modifier.fillMaxWidth(), Rank.TERTIARY) { show += PAGE }
             }
-            if (hits.size > show) Button(t(S.data_more_rides), Modifier.fillMaxWidth(), Rank.TERTIARY) { show += PAGE }
         }
 
         if (rides.isNotEmpty()) {
-            SectionTitle(t(S.data_records))
-            ListGroup {
-                stats.longest?.let { r -> ListRow(Glyph.ROUTE, t(S.data_longest), value = km1(r.distanceKm)) { open(r.id) } }
-                stats.fastest?.let { r -> ListRow(Glyph.GAUGE, t(S.data_fastest), value = speed1(r.maxSpeedKmh)) { open(r.id) } }
-                stats.thriftiest?.let { r -> ListRow(Glyph.LEAF, t(S.data_thriftiest), value = "${n1(usage(r.whPerKm!!))} $usageUnit") { open(r.id) } }
-                val done = remember(stats) { stats.badges().values }
-                ListRow(Glyph.TROPHY, t(S.milestones), value = "${done.count { it >= 1f }}/${done.size}", onClick = milestones)
+            Section(t(S.data_records)) {
+                ListGroup {
+                    stats.longest?.let { r -> ListRow(Glyph.ROUTE, t(S.data_longest), value = km1(r.distanceKm)) { open(r.id) } }
+                    stats.fastest?.let { r -> ListRow(Glyph.GAUGE, t(S.data_fastest), value = speed1(r.maxSpeedKmh)) { open(r.id) } }
+                    stats.thriftiest?.let { r -> ListRow(Glyph.LEAF, t(S.data_thriftiest), value = "${n1(usage(r.whPerKm!!))} $usageUnit") { open(r.id) } }
+                    val done = remember(stats) { stats.badges().values }
+                    ListRow(Glyph.TROPHY, t(S.milestones), value = "${done.count { it >= 1f }}/${done.size}", onClick = milestones)
+                }
             }
-            SectionTitle(span.title())
-            ListGroup {
-                ListRow(Glyph.HASH, t(S.data_count), value = "${inSpan.size}")
-                val km = inSpan.sumOf { it.distanceKm }
-                if (km >= 0.1) ListRow(Glyph.ZAP, t(S.data_usage), value = "${n1(usage(inSpan.sumOf { it.energyWh } / km))} $usageUnit")
+            Section(span.title()) {
+                ListGroup {
+                    ListRow(Glyph.HASH, t(S.data_count), value = "${inSpan.size}")
+                    val km = inSpan.sumOf { it.distanceKm }
+                    if (km >= 0.1) ListRow(Glyph.ZAP, t(S.data_usage), value = "${n1(usage(inSpan.sumOf { it.energyWh } / km))} $usageUnit")
+                }
             }
         }
     }

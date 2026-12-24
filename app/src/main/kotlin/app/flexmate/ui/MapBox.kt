@@ -126,7 +126,7 @@ private fun fill(s: Style, m: MapContent) {
 }
 
 @Composable
-fun MapBox(content: MapContent, look: Focus?, modifier: Modifier, padding: PaddingValues = PaddingValues(40.dp), credit: PaddingValues = PaddingValues(8.dp)) {
+fun MapBox(content: MapContent, look: Focus?, modifier: Modifier, padding: PaddingValues = PaddingValues(40.dp), credit: PaddingValues = PaddingValues(Space.xs)) {
     val context = LocalContext.current
     val p = c
     val density = context.resources.displayMetrics.density
@@ -167,6 +167,6 @@ fun MapBox(content: MapContent, look: Focus?, modifier: Modifier, padding: Paddi
     Box(modifier) {
         AndroidView({ view }, Modifier.fillMaxSize())
         Text("OpenFreeMap © OpenMapTiles © OpenStreetMap", Modifier.align(Alignment.BottomStart).padding(credit).clip(RoundedCornerShape(Radius.xs)).background(c.surface.copy(alpha = 0.8f))
-            .clickable { runCatching { links.openUri("https://www.openstreetmap.org/copyright") } }.padding(8.dp, 4.dp), c.textMedium, style = Type.caption.fixed())
+            .clickable { runCatching { links.openUri("https://www.openstreetmap.org/copyright") } }.padding(Space.xs, Space.xxs), c.textMedium, style = Type.caption.fixed())
     }
 }

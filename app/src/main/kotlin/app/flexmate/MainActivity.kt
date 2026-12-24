@@ -85,7 +85,7 @@ private fun Root(asked: MutableStateFlow<Long?>) {
     // On a wide screen everything stays one readable column in the middle.
     Box(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 600.dp)) {
         // Room for the bar itself, the margin under it and a card gap above it.
-        CompositionLocalProvider(LocalBottom provides 72.dp + under + 16.dp) {
+        CompositionLocalProvider(LocalBottom provides 72.dp + under + Space.m) {
             val ride = openRide
             // Each screen keeps its scroll position while the rider looks at another one.
             keep.SaveableStateProvider(if (ride != null) "ride$ride" else "$tab$milestones$page") {
@@ -106,7 +106,7 @@ private fun Root(asked: MutableStateFlow<Long?>) {
                 }
             }
         }
-        Column(Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = under), Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).padding(start = Space.m, end = Space.m, bottom = under), Arrangement.spacedBy(Space.m)) {
             ui.message?.let { Message(it) }
             BottomNav(listOf(Destination(Tab.HOME, Glyph.HOUSE, t(S.nav_dashboard)), Destination(Tab.RIDES, Glyph.CHART_COLUMN, t(S.nav_rides)), Destination(Tab.MAP, Glyph.MAP, t(S.nav_map)),
                 Destination(Tab.VEHICLE, Glyph.SCOOTER, t(S.nav_vehicle)), Destination(Tab.MORE, Glyph.SETTINGS, t(S.nav_more))), if (openRide != null) Tab.RIDES else tab, go = ::go)
@@ -118,7 +118,7 @@ private fun Root(asked: MutableStateFlow<Long?>) {
 @Composable
 private fun Message(text: String) {
     val shape = RoundedCornerShape(Radius.md)
-    Row(Modifier.fillMaxWidth().elevation3(Radius.md).clip(shape).background(c.elevated).border(1.dp, c.borderStrong, shape).padding(16.dp, 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().elevation3(Radius.md).clip(shape).background(c.elevated).border(1.dp, c.borderStrong, shape).padding(Space.m, Space.s).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
         Icon(Glyph.INFO, 20.dp, c.textMedium); Text(text, style = Type.bodyS)
     }
 }

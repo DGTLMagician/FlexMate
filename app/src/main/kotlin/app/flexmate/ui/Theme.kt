@@ -58,6 +58,20 @@ private fun family(id: Int, style: FontStyle, vararg weights: Int) = weights.map
 val Display = FontFamily(family(R.font.exo2, FontStyle.Normal, 500, 600, 700) + family(R.font.exo2_italic, FontStyle.Italic, 700))
 val Sans = FontFamily(family(R.font.montserrat, FontStyle.Normal, 400, 500))
 
+/**
+ * The only distances used between and inside things.
+ * Screen edge, card edge and card padding are all [m]; cards are [m] apart, sections [l], tiles in a row [xs].
+ */
+object Space {
+    val xxs = 4.dp
+    val xs = 8.dp
+    val s = 12.dp
+    val m = 16.dp
+    val l = 24.dp
+    /** From the edge of a ghost icon button to its icon: shifted by this, the icon itself lines up with the cards. */
+    val ghost = 12.dp
+}
+
 /** The type styles of the design system. */
 object Type {
     private fun display(size: Int, line: Int, weight: Int) = TextStyle(fontFamily = Display, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))

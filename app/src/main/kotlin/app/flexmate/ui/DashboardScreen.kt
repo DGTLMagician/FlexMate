@@ -58,11 +58,13 @@ fun DashboardScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs, rides:
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // 96 + 172 + 96 with 8 in between on a 412 dp phone; the same proportions on every other width.
             val k = minOf((maxWidth - 16.dp) / 364.dp, 1.3f)
+            // The tiles are as high as the dial, so all three share a top and a bottom line.
+            val side = Modifier.width(96.dp * k).heightIn(min = dialHeight(172.dp * k))
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                BatteryTile(battery, range?.let { "± ${km0(it.km)}" }, Modifier.width(96.dp * k)) { batterySheet = true }
+                BatteryTile(battery, range?.let { "± ${km0(it.km)}" }, side) { batterySheet = true }
                 Speedometer(ui.shownSpeed(), ui.dialMax(), Look.speedUnit, t(S.data_speed), 172.dp * k)
                 val gear = ui.word?.gear
-                ModeTile(gear?.let(::gearName), gearIcon(gear), when (gear) { Gear.ECO -> c.green; Gear.COMFORT -> c.teal; Gear.SPORT -> c.orange; null -> c.textLow }, Modifier.width(96.dp * k), gear != null) { modes = true }
+                ModeTile(gear?.let(::gearName), gearIcon(gear), when (gear) { Gear.ECO -> c.green; Gear.COMFORT -> c.teal; Gear.SPORT -> c.orange; null -> c.textLow }, side, gear != null) { modes = true }
             }
         }
 
@@ -93,16 +95,16 @@ fun rideFigures(km: Double, ms: Long, label: String) = listOf(
 @Composable
 private fun Hero(ui: ScooterUi, prefs: Prefs) = Box(Modifier.fillMaxWidth()) {
     // Large text needs the room; the drawing gives way.
-    val art = if (largeText) 96.dp else 168.dp
-    Art(art, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = if (largeText) 0.dp else (-28).dp))
-    Column(Modifier.fillMaxWidth().padding(8.dp, 8.dp, 8.dp, 16.dp), Arrangement.spacedBy(4.dp)) {
-        Text(if (prefs.demo) t(S.status_demo) else prefs.modelName ?: t(S.status_not_connected), Modifier.padding(end = if (largeText) 96.dp else 72.dp).semantics { heading() }, style = Type.product, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(20.sp, 36.sp, 1.sp))
+    val art = if (largeText) 88.dp else 128.dp
+    Art(art, Modifier.align(Alignment.CenterEnd))
+    Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(), Arrangement.spacedBy(Space.xxs)) {
+        Text(if (prefs.demo) t(S.status_demo) else prefs.modelName ?: t(S.status_not_connected), Modifier.padding(end = art * 0.5f).semantics { heading() }, style = Type.product, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(20.sp, 36.sp, 1.sp))
         Text("Pure", color = c.textMedium, style = Type.h3.copy(fontFamily = Sans, fontWeight = Type.body.fontWeight))
-        Row(Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Row(Modifier.padding(top = Space.xs).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.xs), Alignment.CenterVertically) {
             Box(Modifier.size(12.dp).clip(CircleShape).background(when { ui.connected -> c.green; ui.link == LinkState.BLUETOOTH_OFF -> c.orange; else -> c.textLow }))
             val lock = ui.locked?.takeIf { ui.connected }?.let { " · " + t(if (it) S.status_locked else S.status_unlocked) }.orEmpty()
             Text(linkText(ui) + lock, style = Type.bodyS)
-            Icon(Glyph.BLUETOOTH, 18.dp)
+            Icon(Glyph.BLUETOOTH, 20.dp)
         }
     }
 }
@@ -123,8 +125,8 @@ private fun Actions(step: ScooterController, ui: ScooterUi) {
     )
     // With very large text four in a row no longer fit; two rows of two do.
     val perRow = if (largeText) 2 else 4
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        tiles.chunked(perRow).forEach { row -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { row.forEach { it(Modifier.weight(1f)) } } }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        tiles.chunked(perRow).forEach { row -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.xs)) { row.forEach { it(Modifier.weight(1f)) } } }
     }
 }
 
@@ -146,9 +148,9 @@ private fun BatterySheet(battery: Int, range: Range.Estimate?, ui: ScooterUi, pr
     val target = prefs.chargeTarget.takeIf { it > battery } ?: 100
     val left = w?.let { ChargeTracker.minutesTo(target, battery, prefs.capacityWh, it) }
     Sheet(t(S.data_battery), close, range?.let { t(if (it.learned) S.battery_learned else S.battery_typical) }) {
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.l), Alignment.CenterVertically) {
             ProgressRing(battery, t(S.data_battery), if (battery <= BATTERY_LOW) Tone.ORANGE else Tone.GREEN)
-            Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), Arrangement.spacedBy(Space.xxs)) {
                 range?.let { Text("± ${km0(it.km)}", style = Type.h2); Text(t(S.data_range_title), color = c.textMedium, style = Type.bodyS) }
                 Text(when { !ui.connected -> t(S.battery_last_known); left != null -> t(S.battery_time_left, minutes(left), target); w != null -> t(S.battery_charging); else -> "" }, style = Type.bodyS)
             }

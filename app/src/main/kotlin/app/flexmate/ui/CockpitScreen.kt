@@ -39,17 +39,17 @@ fun CockpitScreen(ui: ScooterUi, prefs: Prefs, rides: List<Ride>, close: () -> U
         val dial = if (wide) minOf(maxHeight - 32.dp, maxWidth * 0.5f) else minOf(maxWidth - 32.dp, maxHeight * 0.52f)
         val ride = ui.ride
         val facts: @Composable () -> Unit = {
-            Column(Modifier.widthIn(max = 360.dp), Arrangement.spacedBy(24.dp)) {
+            Column(Modifier.widthIn(max = 360.dp), Arrangement.spacedBy(Space.l)) {
                 Row { Big(battery?.let { "$it%" } ?: "–", t(S.data_battery), Modifier.weight(1f), when { battery == null -> c.textHigh; battery <= BATTERY_LOW -> c.orange; else -> c.green }); Big(range?.let { "± ${km0(it)}" } ?: "–", t(S.data_range_title), Modifier.weight(1f)) }
                 Row { Big(km1(ride?.distanceKm ?: 0.0), t(S.rideview_this), Modifier.weight(1f)); Big("${hm(ride?.movingMs ?: 0)} h", t(S.data_ride_time), Modifier.weight(1f)) }
             }
         }
         val gauge: @Composable () -> Unit = { Speedometer(ui.shownSpeed(), ui.dialMax(), Look.speedUnit, t(S.data_speed), dial) }
-        if (wide) Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { gauge(); facts() }
-        else Column(Modifier.fillMaxSize().padding(16.dp, 64.dp), Arrangement.SpaceEvenly, Alignment.CenterHorizontally) { gauge(); facts() }
-        Text(clock(now), Modifier.align(Alignment.TopStart).padding(16.dp), style = Type.h2.copy(fontFeatureSettings = "tnum"))
-        IconButton(Glyph.X, t(S.action_close), Modifier.align(Alignment.TopEnd).padding(8.dp), IconRank.GHOST, onClick = close)
-        if (!ui.connected) Notice(t(if (ui.leftOpen) S.status_connection_lost else S.status_not_connected), Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 420.dp))
+        if (wide) Row(Modifier.fillMaxSize().padding(horizontal = Space.l), Arrangement.SpaceEvenly, Alignment.CenterVertically) { gauge(); facts() }
+        else Column(Modifier.fillMaxSize().padding(Space.m, 64.dp), Arrangement.SpaceEvenly, Alignment.CenterHorizontally) { gauge(); facts() }
+        Text(clock(now), Modifier.align(Alignment.TopStart).padding(Space.m), style = Type.h2.copy(fontFeatureSettings = "tnum"))
+        IconButton(Glyph.X, t(S.action_close), Modifier.align(Alignment.TopEnd).padding(top = Space.xs, end = Space.xxs), IconRank.GHOST, onClick = close)
+        if (!ui.connected) Notice(t(if (ui.leftOpen) S.status_connection_lost else S.status_not_connected), Modifier.align(Alignment.BottomCenter).padding(Space.m).widthIn(max = 420.dp))
     }
 }
 

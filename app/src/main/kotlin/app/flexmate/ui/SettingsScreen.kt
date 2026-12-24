@@ -45,47 +45,51 @@ fun SettingsScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs) {
     }
 
     Page({ TopBar(t(S.settings_title)) }) {
-        SectionTitle(t(S.settings_lock))
-        ListGroup {
-            SwitchRow(Glyph.LOCK, t(S.settings_lock_on_leave), lock.walkAway) { v -> setLock { it.copy(walkAway = v) } }
-            if (lock.walkAway || lock.autoUnlock) ListRow(Glyph.BLUETOOTH, t(S.settings_distance), ui.signal?.let { t(S.settings_distance_now, it) }, "${lock.farRssi} dBm") { pick = Pick.DISTANCE }
-            ListRow(Glyph.TIMER, t(S.settings_lock_after_idle), value = if (lock.idle) "${lock.idleMinutes} min" else t(S.value_off)) { pick = Pick.IDLE }
-            SwitchRow(Glyph.LOCK_OPEN, t(S.settings_unlock_on_return), lock.autoUnlock, t(S.settings_unlock_on_return_sub)) { v -> setLock { it.copy(autoUnlock = v) } }
-            SwitchRow(Glyph.TRIANGLE_ALERT, t(S.settings_warn), prefs.warnUnlocked) { v -> set { it.copy(warnUnlocked = v) } }
-            if (!prefs.demo) ListRow(Glyph.KEY_ROUND, t(S.settings_saved_pin), value = t(if (pinSet) S.settings_saved_pin_set else S.settings_saved_pin_none)) { pick = Pick.PIN }
-        }
-        Text(t(S.settings_lock_note), Modifier.padding(horizontal = 4.dp), c.textMedium, style = Type.caption)
-
-        SectionTitle(t(S.settings_battery))
-        ListGroup {
-            ListRow(Glyph.BATTERY_CHARGING, t(S.settings_charge_alert), value = if (prefs.chargeTarget == 0) t(S.value_off) else "${prefs.chargeTarget}%") { pick = Pick.CHARGE }
-            ListRow(Glyph.BATTERY_FULL, t(S.settings_capacity), value = "${prefs.capacityWh} Wh") { pick = Pick.CAPACITY }
-        }
-
-        SectionTitle(t(S.settings_rides))
-        ListGroup {
-            SwitchRow(Glyph.ROUTE, t(S.settings_record), prefs.trackRoute, t(S.settings_record_sub)) { v -> set { it.copy(trackRoute = v) } }
-            SwitchRow(Glyph.BELL, t(S.settings_summary), prefs.rideSummary) { v -> set { it.copy(rideSummary = v) } }
-            SwitchRow(Glyph.THERMOMETER, t(S.settings_alerts), prefs.alerts, t(S.settings_alerts_sub)) { v -> set { it.copy(alerts = v) } }
-        }
-
-        if (!batteryFree || !alwaysLocation) {
-            SectionTitle(t(S.settings_background))
+        Section(t(S.settings_lock), t(S.settings_lock_note), first = true) {
             ListGroup {
-                if (!batteryFree) ListRow(Glyph.SMARTPHONE, t(S.settings_background_battery), t(S.settings_background_battery_sub)) { open(context, Intent(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}".toUri())) }
-                if (!alwaysLocation) ListRow(Glyph.MAP_PIN, t(S.settings_background_location), t(S.settings_background_location_sub)) { open(context, Intent(ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())) }
+                SwitchRow(Glyph.LOCK, t(S.settings_lock_on_leave), lock.walkAway) { v -> setLock { it.copy(walkAway = v) } }
+                if (lock.walkAway || lock.autoUnlock) ListRow(Glyph.BLUETOOTH, t(S.settings_distance), ui.signal?.let { t(S.settings_distance_now, it) }, "${lock.farRssi} dBm") { pick = Pick.DISTANCE }
+                ListRow(Glyph.TIMER, t(S.settings_lock_after_idle), value = if (lock.idle) "${lock.idleMinutes} min" else t(S.value_off)) { pick = Pick.IDLE }
+                SwitchRow(Glyph.LOCK_OPEN, t(S.settings_unlock_on_return), lock.autoUnlock, t(S.settings_unlock_on_return_sub)) { v -> setLock { it.copy(autoUnlock = v) } }
+                SwitchRow(Glyph.TRIANGLE_ALERT, t(S.settings_warn), prefs.warnUnlocked) { v -> set { it.copy(warnUnlocked = v) } }
+                if (!prefs.demo) ListRow(Glyph.KEY_ROUND, t(S.settings_saved_pin), value = t(if (pinSet) S.settings_saved_pin_set else S.settings_saved_pin_none)) { pick = Pick.PIN }
             }
         }
 
-        SectionTitle(t(S.settings_general))
-        ListGroup {
-            ListRow(Glyph.GLOBE, t(S.settings_language), value = Look.languages.first { it.first == Look.language }.second) { pick = Pick.LANGUAGE }
-            ListRow(Glyph.SUN_MOON, t(S.settings_theme), value = t(if (prefs.light) S.settings_theme_light else S.settings_theme_dark)) { pick = Pick.THEME }
-            ListRow(Glyph.ROAD, t(S.settings_units), value = t(if (prefs.miles) S.unit_miles else S.unit_km)) { pick = Pick.UNITS }
-            ListRow(Glyph.HOUSE, t(S.settings_widget)) { LockWidget.pin(context) }
-            // With a scooter of their own the rider first hears what the demo means for its lock.
-            SwitchRow(Glyph.FLASK_CONICAL, t(S.settings_demo), prefs.demo, t(S.settings_demo_sub)) { on -> if (on) pick = Pick.DEMO else step.endDemo() }
-            ListRow(Glyph.INFO, t(S.settings_about), value = version(context)) { pick = Pick.ABOUT }
+        Section(t(S.settings_battery)) {
+            ListGroup {
+                ListRow(Glyph.BATTERY_CHARGING, t(S.settings_charge_alert), value = if (prefs.chargeTarget == 0) t(S.value_off) else "${prefs.chargeTarget}%") { pick = Pick.CHARGE }
+                ListRow(Glyph.BATTERY_FULL, t(S.settings_capacity), value = "${prefs.capacityWh} Wh") { pick = Pick.CAPACITY }
+            }
+        }
+
+        Section(t(S.settings_rides)) {
+            ListGroup {
+                SwitchRow(Glyph.ROUTE, t(S.settings_record), prefs.trackRoute, t(S.settings_record_sub)) { v -> set { it.copy(trackRoute = v) } }
+                SwitchRow(Glyph.BELL, t(S.settings_summary), prefs.rideSummary) { v -> set { it.copy(rideSummary = v) } }
+                SwitchRow(Glyph.THERMOMETER, t(S.settings_alerts), prefs.alerts, t(S.settings_alerts_sub)) { v -> set { it.copy(alerts = v) } }
+            }
+        }
+
+        if (!batteryFree || !alwaysLocation) {
+            Section(t(S.settings_background)) {
+                ListGroup {
+                    if (!batteryFree) ListRow(Glyph.SMARTPHONE, t(S.settings_background_battery), t(S.settings_background_battery_sub)) { open(context, Intent(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}".toUri())) }
+                    if (!alwaysLocation) ListRow(Glyph.MAP_PIN, t(S.settings_background_location), t(S.settings_background_location_sub)) { open(context, Intent(ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())) }
+                }
+            }
+        }
+
+        Section(t(S.settings_general)) {
+            ListGroup {
+                ListRow(Glyph.GLOBE, t(S.settings_language), value = Look.languages.first { it.first == Look.language }.second) { pick = Pick.LANGUAGE }
+                ListRow(Glyph.SUN_MOON, t(S.settings_theme), value = t(if (prefs.light) S.settings_theme_light else S.settings_theme_dark)) { pick = Pick.THEME }
+                ListRow(Glyph.ROAD, t(S.settings_units), value = t(if (prefs.miles) S.unit_miles else S.unit_km)) { pick = Pick.UNITS }
+                ListRow(Glyph.HOUSE, t(S.settings_widget)) { LockWidget.pin(context) }
+                // With a scooter of their own the rider first hears what the demo means for its lock.
+                SwitchRow(Glyph.FLASK_CONICAL, t(S.settings_demo), prefs.demo, t(S.settings_demo_sub)) { on -> if (on) pick = Pick.DEMO else step.endDemo() }
+                ListRow(Glyph.INFO, t(S.settings_about), value = version(context)) { pick = Pick.ABOUT }
+            }
         }
     }
 
@@ -126,13 +130,13 @@ fun SettingsScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs) {
         }
         Pick.UNITS -> ChoiceSheet(t(S.settings_units), t(S.settings_units_text), listOf(Choice(false, t(S.unit_km), "km · km/h"), Choice(true, t(S.unit_miles), "mi · mph")), prefs.miles, ::close) { v -> set { it.copy(miles = v) }; app.look() }
         Pick.DEMO -> Sheet(t(S.settings_demo), ::close, t(S.settings_demo_text), t(S.settings_demo_start), icon = Glyph.PLAY, onAction = { close(); step.startDemo() })
-        Pick.ABOUT -> Sheet("FlexMate ${version(context)}", ::close, t(S.settings_about_text)) { Text(t(S.settings_about_legal), Modifier.padding(horizontal = 4.dp), c.textMedium, style = Type.caption) }
+        Pick.ABOUT -> Sheet("FlexMate ${version(context)}", ::close, t(S.settings_about_text)) { Text(t(S.settings_about_legal), color = c.textMedium, style = Type.caption) }
     }
 }
 
 /** The value a slider stands at, large, because the number matters. */
 @Composable
-private fun Value(value: String, note: String?) = Column(Modifier.padding(horizontal = 4.dp)) { Text(value, style = Type.h1); note?.let { Text(it, color = c.textMedium, style = Type.bodyS) } }
+private fun Value(value: String, note: String?) = Column { Text(value, style = Type.h1); note?.let { Text(it, color = c.textMedium, style = Type.bodyS) } }
 
 private fun open(c: Context, i: Intent) { runCatching { c.startActivity(i) } }
 private fun version(c: Context) = c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: ""

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (24 December 2026)
+
+* Same margins and spacing on every screen
+* All rows in a list have the same height, with or without a switch
+* Dashboard: the battery, speed and mode tiles line up
+
 ## 1.3.0 (24 December 2026)
 
 First public release.
