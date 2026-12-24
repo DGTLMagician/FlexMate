@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 (24 December 2026)
+
+* One corner radius for all cards, tiles, buttons, fields and the navigation bar
+* The same space between everything, above and beside each other
+* Icons next to each other are exactly the same height
+
 ## 1.3.1 (24 December 2026)
 
 * Same margins and spacing on every screen

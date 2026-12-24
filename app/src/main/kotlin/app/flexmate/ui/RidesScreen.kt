@@ -49,7 +49,7 @@ fun RidesScreen(step: ScooterController, rides: List<Ride>, stats: Stats, open: 
         Segmented(listOf(Span.WEEK to t(S.data_week), Span.MONTH to t(S.data_month), Span.YEAR to t(S.data_year), Span.ALL to t(S.data_all)), span, t(S.nav_rides)) { span = it }
         StatsCard(span.title(), figures)
         Card { BarChart(labels(bars, span), Look.distanceUnit, t(when (span) { Span.WEEK -> S.data_distance_per_day; Span.MONTH -> S.data_distance_per_week; else -> S.data_distance_per_month })) }
-        if (stats.streak > 0 || stats.longest != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        if (stats.streak > 0 || stats.longest != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             if (stats.streak > 0) Badge(if (stats.streak == 1) t(S.data_streak_one) else t(S.data_streak, stats.streak), Tone.TEAL, Glyph.FLAME)
             stats.longest?.let { Badge(t(S.data_record, km1(it.distanceKm)), icon = Glyph.TROPHY) }
         }

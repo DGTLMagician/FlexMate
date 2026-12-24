@@ -117,8 +117,8 @@ private fun Root(asked: MutableStateFlow<Long?>) {
 /** What the scooter answered, floating above the navigation for a few seconds. */
 @Composable
 private fun Message(text: String) {
-    val shape = RoundedCornerShape(Radius.md)
-    Row(Modifier.fillMaxWidth().elevation3(Radius.md).clip(shape).background(c.elevated).border(1.dp, c.borderStrong, shape).padding(Space.m, Space.s).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
+    val shape = RoundedCornerShape(Radius.outer)
+    Row(Modifier.fillMaxWidth().elevation3(Radius.outer).clip(shape).background(c.elevated).border(1.dp, c.borderStrong, shape).padding(Space.m, Space.s).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.s), Alignment.CenterVertically) {
         Icon(Glyph.INFO, 20.dp, c.textMedium); Text(text, style = Type.bodyS)
     }
 }

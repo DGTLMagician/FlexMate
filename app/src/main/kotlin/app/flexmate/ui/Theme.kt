@@ -50,7 +50,8 @@ private val LocalPalette = staticCompositionLocalOf { Dark }
 /** The colours of the current theme. */
 val c: Palette @Composable @ReadOnlyComposable get() = LocalPalette.current
 
-object Radius { val xs = 8.dp; val sm = 12.dp; val md = 16.dp; val lg = 20.dp; val xl = 28.dp; val pill = 999.dp }
+/** One corner for everything that stands on its own: cards, tiles, buttons, fields, sheets and the navigation. [inner] is only for what lies inside one of those. */
+object Radius { val outer = 16.dp; val inner = 8.dp; val pill = 999.dp }
 
 @OptIn(ExperimentalTextApi::class)
 private fun family(id: Int, style: FontStyle, vararg weights: Int) = weights.map { Font(id, FontWeight(it), style, variationSettings = FontVariation.Settings(FontVariation.weight(it))) }
@@ -60,7 +61,8 @@ val Sans = FontFamily(family(R.font.montserrat, FontStyle.Normal, 400, 500))
 
 /**
  * The only distances used between and inside things.
- * Screen edge, card edge and card padding are all [m]; cards are [m] apart, sections [l], tiles in a row [xs].
+ * Everything that stands on its own is [m] apart, above and beside each other, and [m] from the edge of the screen. Sections are [l] apart.
+ * The smaller ones are only for what belongs together inside such a thing.
  */
 object Space {
     val xxs = 4.dp
@@ -99,7 +101,7 @@ private val typography = Typography(
     displayLarge = Type.speed, displaySmall = Type.product, headlineLarge = Type.h1, headlineMedium = Type.h2, titleLarge = Type.h3, titleMedium = Type.stat,
     bodyLarge = Type.body, bodyMedium = Type.bodyS, bodySmall = Type.caption, labelLarge = Type.label, labelMedium = Type.labelS, labelSmall = Type.caption,
 )
-private val shapes = Shapes(RoundedCornerShape(Radius.xs), RoundedCornerShape(Radius.sm), RoundedCornerShape(Radius.md), RoundedCornerShape(Radius.lg), RoundedCornerShape(Radius.xl))
+private val shapes = RoundedCornerShape(Radius.outer).let { Shapes(RoundedCornerShape(Radius.inner), it, it, it, it) }
 
 private fun scheme(p: Palette) = (if (p.light) lightColorScheme() else darkColorScheme()).copy(
     primary = p.teal, onPrimary = p.onTeal, primaryContainer = p.tealTint, onPrimaryContainer = p.textHigh, secondary = p.tealDark, onSecondary = p.onTeal,

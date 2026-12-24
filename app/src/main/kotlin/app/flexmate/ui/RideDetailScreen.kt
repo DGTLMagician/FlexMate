@@ -50,7 +50,7 @@ fun RideDetailScreen(id: Long, close: () -> Unit) {
     Page({ TopBar(moment(ride.start), back = close) { IconButton(Glyph.SHARE_2, t(S.action_export), rank = IconRank.GHOST) { export = true } } }) {
         StatsCard(t(S.data_ride_stats), rideFigures(ride.distanceKm, ride.movingMs, t(S.data_distance)))
         val here = samples.getOrNull(at)
-        val shape = RoundedCornerShape(Radius.md)
+        val shape = RoundedCornerShape(Radius.outer)
         if (track.size >= 2) Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             val spot = here?.let { h -> track.lastOrNull { it.time <= h.time } ?: track.first() }
             MapBox(MapContent(track = track, topSpeed = ride.maxSpeedKmh, start = track.first().run { LatLon(lat!!, lon!!) }, here = spot?.run { LatLon(lat!!, lon!!) }), focus, Modifier.fillMaxWidth().height(320.dp).clip(shape).border(1.dp, c.border, shape))

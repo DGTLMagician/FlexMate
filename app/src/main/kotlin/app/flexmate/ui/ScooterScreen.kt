@@ -144,7 +144,7 @@ fun PinSheet(title: String, text: String, labels: List<String>, action: String, 
     val pins = remember { mutableStateListOf(*Array(labels.size) { "" }) }
     val same = labels.size < 3 || pins[1] == pins[2]
     Sheet(title, close, text, action, enabled && pins.all(At::isValidPin) && same, onAction = { ok(pins.toList()); close() }) {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             labels.forEachIndexed { i, l -> Field(pins[i], "$l (${t(S.vehicle_pin_digits)})", Glyph.KEY_ROUND, keyboard = KeyboardType.NumberPassword, secret = true, attention = i == 2 && pins[2].length == 6 && !same) { v -> pins[i] = v.filter { it in '0'..'9' }.take(6) } }
             more?.invoke()
         }

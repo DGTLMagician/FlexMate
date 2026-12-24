@@ -166,7 +166,7 @@ fun MapBox(content: MapContent, look: Focus?, modifier: Modifier, padding: Paddi
     val links = LocalUriHandler.current
     Box(modifier) {
         AndroidView({ view }, Modifier.fillMaxSize())
-        Text("OpenFreeMap © OpenMapTiles © OpenStreetMap", Modifier.align(Alignment.BottomStart).padding(credit).clip(RoundedCornerShape(Radius.xs)).background(c.surface.copy(alpha = 0.8f))
+        Text("OpenFreeMap © OpenMapTiles © OpenStreetMap", Modifier.align(Alignment.BottomStart).padding(credit).clip(RoundedCornerShape(Radius.inner)).background(c.surface.copy(alpha = 0.8f))
             .clickable { runCatching { links.openUri("https://www.openstreetmap.org/copyright") } }.padding(Space.xs, Space.xxs), c.textMedium, style = Type.caption.fixed())
     }
 }

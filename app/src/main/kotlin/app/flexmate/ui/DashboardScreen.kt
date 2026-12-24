@@ -56,8 +56,8 @@ fun DashboardScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs, rides:
         else if (ui.connected && ui.chargeW == null && battery != null && battery <= BATTERY_LOW) Notice(t(S.status_battery_low))
 
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // 96 + 172 + 96 with 8 in between on a 412 dp phone; the same proportions on every other width.
-            val k = minOf((maxWidth - 16.dp) / 364.dp, 1.3f)
+            // Tile, dial, tile in fixed proportions, with the same space between them as everywhere.
+            val k = minOf((maxWidth - Space.m * 2) / 353.dp, 1.3f)
             // The tiles are as high as the dial, so all three share a top and a bottom line.
             val side = Modifier.width(96.dp * k).heightIn(min = dialHeight(172.dp * k))
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -95,16 +95,19 @@ fun rideFigures(km: Double, ms: Long, label: String) = listOf(
 @Composable
 private fun Hero(ui: ScooterUi, prefs: Prefs) = Box(Modifier.fillMaxWidth()) {
     // Large text needs the room; the drawing gives way.
-    val art = if (largeText) 88.dp else 128.dp
-    Art(art, Modifier.align(Alignment.CenterEnd))
-    Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(), Arrangement.spacedBy(Space.xxs)) {
-        Text(if (prefs.demo) t(S.status_demo) else prefs.modelName ?: t(S.status_not_connected), Modifier.padding(end = art * 0.5f).semantics { heading() }, style = Type.product, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(20.sp, 36.sp, 1.sp))
-        Text("Pure", color = c.textMedium, style = Type.h3.copy(fontFamily = Sans, fontWeight = Type.body.fontWeight))
-        Row(Modifier.padding(top = Space.xs).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.xs), Alignment.CenterVertically) {
-            Box(Modifier.size(12.dp).clip(CircleShape).background(when { ui.connected -> c.green; ui.link == LinkState.BLUETOOTH_OFF -> c.orange; else -> c.textLow }))
+    val art = if (largeText) 88.dp else 112.dp
+    Art(art, Modifier.align(Alignment.BottomEnd))
+    // Measured from letter to letter, so the space is as large as that between the cards below.
+    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(), Arrangement.spacedBy(Space.m)) {
+        var size by remember { mutableStateOf(Type.product.fontSize) }
+        Text(if (prefs.demo) t(S.status_demo) else prefs.modelName ?: t(S.status_not_connected), Modifier.padding(end = art * 0.5f).capHeight(size).semantics { heading() }, style = Type.product, maxLines = 1, softWrap = false,
+            autoSize = TextAutoSize.StepBased(20.sp, 36.sp, 1.sp), onTextLayout = { size = it.layoutInput.style.fontSize })
+        Text("Pure", Modifier.capHeight(Type.h3.fontSize), c.textMedium, style = Type.h3.copy(fontFamily = Sans, fontWeight = Type.body.fontWeight))
+        Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.xs), Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(when { ui.connected -> c.green; ui.link == LinkState.BLUETOOTH_OFF -> c.orange; else -> c.textLow }))
             val lock = ui.locked?.takeIf { ui.connected }?.let { " · " + t(if (it) S.status_locked else S.status_unlocked) }.orEmpty()
-            Text(linkText(ui) + lock, style = Type.bodyS)
-            Icon(Glyph.BLUETOOTH, 20.dp)
+            Text(linkText(ui) + lock, Modifier.capHeight(Type.bodyS.fontSize), style = Type.bodyS)
+            Box(Modifier.countsAs(10.dp)) { Icon(Glyph.BLUETOOTH, 20.dp) }
         }
     }
 }
@@ -125,8 +128,8 @@ private fun Actions(step: ScooterController, ui: ScooterUi) {
     )
     // With very large text four in a row no longer fit; two rows of two do.
     val perRow = if (largeText) 2 else 4
-    Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-        tiles.chunked(perRow).forEach { row -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.xs)) { row.forEach { it(Modifier.weight(1f)) } } }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        tiles.chunked(perRow).forEach { row -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.m)) { row.forEach { it(Modifier.weight(1f)) } } }
     }
 }
 

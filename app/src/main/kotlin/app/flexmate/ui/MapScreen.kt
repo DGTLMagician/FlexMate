@@ -60,7 +60,7 @@ fun MapScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs, rides: List<
 
     val density = LocalDensity.current
     var cardHeight by remember { mutableStateOf(160.dp) }
-    val shape = RoundedCornerShape(Radius.md)
+    val shape = RoundedCornerShape(Radius.outer)
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(start = Space.m, end = Space.m, bottom = LocalBottom.current)) {
         TopBar(t(S.nav_map))
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = Space.xs).clip(shape).border(1.dp, c.border, shape)) {
@@ -84,7 +84,7 @@ fun MapScreen(step: ScooterController, ui: ScooterUi, prefs: Prefs, rides: List<
                     Spacer(Modifier.height(Space.m))
                     Button(t(S.action_find_vehicle), Modifier.fillMaxWidth(), icon = Glyph.LIGHTBULB, enabled = near) { step.findScooter() }
                     if (parked != null) {
-                        Spacer(Modifier.height(Space.xs))
+                        Spacer(Modifier.height(Space.m))
                         Button(t(S.action_route), Modifier.fillMaxWidth(), Rank.SECONDARY, Glyph.NAVIGATION) {
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "geo:${parked.lat},${parked.lon}?q=${parked.lat},${parked.lon}(Scooter)".toUri())) }.onFailure { step.show(t(S.map_no_app)) }
                         }
